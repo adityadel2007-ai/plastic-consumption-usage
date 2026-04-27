@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Organic Curator - Functional Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#29664c",
+            secondary: "#076947",
+            tertiary: "#795500",
+            background: "#f5f6f7",
+            surface: "#f5f6f7",
+            card: "#ffffff",
+            muted: "#595c5d",
+            borderc: "#dadddf",
+            success: "#0f9d58",
+            warning: "#edaa00",
+            danger: "#b31b25",
+            primaryContainer: "#b9f9d6",
+            secondaryContainer: "#a0f4c8",
+            tertiaryContainer: "#ffb702",
+          },
+          fontFamily: {
+            headline: ["Plus Jakarta Sans", "sans-serif"],
+            body: ["Be Vietnam Pro", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 24;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(41,102,76,.25); border-radius: 999px; }
+    body { min-height: 100dvh; }
+    .ring-progress {
+      transition: stroke-dashoffset .45s ease;
+    }
+    .fade-in {
+      animation: fadeIn .25s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-surface font-body text-slate-800 selection:bg-primaryContainer/70">
+  <header class="fixed inset-x-0 top-0 z-50 bg-emerald-50/80 backdrop-blur-xl border-b border-emerald-100">
+    <div class="max-w-7xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary text-3xl">eco</span>
+        <div>
+          <h1 class="font-headline text-lg sm:text-xl font-extrabold tracking-tight text-emerald-900">The Organic Curator</h1>
+          <p class="text-[11px] text-emerald-800/70">Track daily disposable plastic use</p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-2">
+        <button data-tab-btn="dashboard" class="tab-btn bg-emerald-100 text-emerald-900 font-semibold px-4 py-2 rounded-xl">Dashboard</button>
+        <button data-tab-btn="history" class="tab-btn text-emerald-800/70 hover:bg-emerald-100/70 px-4 py-2 rounded-xl transition">History</button>
+        <button data-tab-btn="tips" class="tab-btn text-emerald-800/70 hover:bg-emerald-100/70 px-4 py-2 rounded-xl transition">Tips</button>
+        <button data-tab-btn="settings" class="tab-btn text-emerald-800/70 hover:bg-emerald-100/70 px-4 py-2 rounded-xl transition">Settings</button>
+      </nav>
+
+      <button id="themeToggle" class="w-10 h-10 rounded-full bg-white border border-emerald-100 flex items-center justify-center shadow-sm" aria-label="Toggle theme">
+        <span class="material-symbols-outlined text-primary">dark_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="pt-24 pb-32 px-4 sm:px-6 max-w-7xl mx-auto">
+    <section data-tab="dashboard" class="tab-section space-y-8">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div class="xl:col-span-7 bg-card rounded-[2rem] p-6 sm:p-8 shadow-sm border border-borderc/60 overflow-hidden relative">
+          <div class="absolute -right-6 -top-6 w-36 h-36 bg-primaryContainer/40 rounded-full blur-2xl"></div>
+          <div class="flex flex-col md:flex-row items-center gap-10 relative">
+            <div class="relative w-48 h-48 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220" aria-hidden="true">
+                <circle cx="110" cy="110" r="86" fill="none" stroke="#e5e7eb" stroke-width="16"></circle>
+                <circle id="progressRing" class="ring-progress" cx="110" cy="110" r="86" fill="none" stroke="url(#ringGradient)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"></circle>
+                <defs>
+                  <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#29664c"></stop>
+                    <stop offset="100%" stop-color="#076947"></stop>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="absolute text-center">
+                <div id="itemsTodayValue" class="font-headline text-4xl font-extrabold">0</div>
+                <div class="text-[11px] uppercase tracking-[0.2em] text-slate-500 font-semibold mt-1">Items Today</div>
+              </div>
+            </div>
+
+            <div class="flex-1 w-full text-center md:text-left">
+              <h2 class="font-headline text-2xl sm:text-3xl font-extrabold tracking-tight">Today's Consumption</h2>
+              <p id="summaryText" class="text-slate-600 mt-2 max-w-md">Start logging items to see your daily plastic footprint.</p>
+
+              <div class="grid grid-cols-2 gap-3 mt-5">
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                  <span id="bottleCount" class="font-headline text-xl font-bold text-primary block">0</span>
+                  <span class="text-xs text-slate-500 font-medium">Plastic Bottles</span>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                  <span id="bagCount" class="font-headline text-xl font-bold text-primary block">0</span>
+                  <span class="text-xs text-slate-500 font-medium">Grocery Bags</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 bg-primaryContainer rounded-[2rem] p-6 sm:p-8 flex flex-col justify-between overflow-hidden relative">
+          <div class="absolute -bottom-6 -right-6 h-40 w-40 rounded-full bg-emerald-200/50 blur-2xl"></div>
+          <div class="relative">
+            <div class="bg-white/50 backdrop-blur-md inline-flex px-4 py-1.5 rounded-full mb-6">
+              <span class="text-emerald-900 text-xs font-bold uppercase tracking-[0.16em]">Impact Streak</span>
+            </div>
+            <h2 id="impactHeadline" class="font-headline text-3xl font-extrabold text-emerald-950 leading-tight">Log 7 low-plastic days to unlock your eco streak.</h2>
+            <p id="impactSubtext" class="text-emerald-900/80 mt-4 font-medium">Each day below your limit helps reduce waste and build consistent habits.</p>
+          </div>
+          <div class="mt-8 grid grid-cols-3 gap-3 relative">
+            <div class="bg-white/50 rounded-2xl p-4">
+              <div id="weeklyTotal" class="font-headline text-2xl font-extrabold text-emerald-950">0</div>
+              <div class="text-xs text-emerald-900/80">Items this week</div>
+            </div>
+            <div class="bg-white/50 rounded-2xl p-4">
+              <div id="streakValue" class="font-headline text-2xl font-extrabold text-emerald-950">0</div>
+              <div class="text-xs text-emerald-900/80">Good-day streak</div>
+            </div>
+            <div class="bg-white/50 rounded-2xl p-4">
+              <div id="daysTracked" class="font-headline text-2xl font-extrabold text-emerald-950">1</div>
+              <div class="text-xs text-emerald-900/80">Days tracked</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
+          <div>
+            <h3 class="font-headline text-2xl font-bold tracking-tight">Quick Log</h3>
+            <p class="text-slate-600 text-sm">Tap an item to add 1. Use custom log for anything else.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button id="customItemBtn" class="bg-primary hover:bg-emerald-800 text-white px-5 py-3 rounded-full flex items-center gap-2 font-bold shadow-lg shadow-emerald-900/10 transition active:scale-95">
+              <span class="material-symbols-outlined">add</span>
+              <span>Custom Item</span>
+            </button>
+            <button id="resetTodayBtn" class="bg-white hover:bg-red-50 text-red-700 border border-red-200 px-5 py-3 rounded-full flex items-center gap-2 font-bold transition active:scale-95">
+              <span class="material-symbols-outlined">restart_alt</span>
+              <span>Reset Today</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" id="quickItemsGrid">
+          <!-- injected by JS -->
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-card rounded-[2rem] p-6 shadow-sm border border-borderc/60">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="font-headline text-2xl font-bold tracking-tight">Today’s Log</h3>
+              <p class="text-sm text-slate-600">Latest items are shown first.</p>
+            </div>
+            <span id="logBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0 entries</span>
+          </div>
+
+          <div id="todayLogList" class="space-y-3">
+            <div id="emptyState" class="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+              No items logged yet.
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-card rounded-[2rem] p-6 shadow-sm border border-borderc/60">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="material-symbols-outlined text-amber-700">auto_awesome</span>
+            <h3 class="font-headline text-2xl font-bold tracking-tight">Personalized Growth</h3>
+          </div>
+          <div class="space-y-4" id="tipsList"></div>
+        </div>
+      </section>
+    </section>
+
+    <section data-tab="history" class="tab-section hidden space-y-6">
+      <div class="bg-card rounded-[2rem] p-6 shadow-sm border border-borderc/60">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-headline text-2xl font-extrabold">Last 7 Days</h2>
+            <p class="text-sm text-slate-600">Your daily totals are stored in local storage on this browser.</p>
+          </div>
+          <button id="exportBtn" class="bg-primary text-white px-4 py-2.5 rounded-xl font-semibold inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-lg">download</span>
+            Export JSON
+          </button>
+        </div>
+
+        <div class="space-y-3" id="historyList"></div>
+      </div>
+    </section>
+
+    <section data-tab="tips" class="tab-section hidden space-y-6">
+      <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-5" id="tipsCards"></div>
+    </section>
+
+    <section data-tab="settings" class="tab-section hidden space-y-6">
+      <div class="bg-card rounded-[2rem] p-6 shadow-sm border border-borderc/60 max-w-2xl">
+        <h2 class="font-headline text-2xl font-extrabold mb-6">Settings</h2>
+
+        <div class="space-y-6">
+          <div>
+            <label for="dailyGoalInput" class="block text-sm font-semibold mb-2">Daily item limit goal</label>
+            <div class="flex gap-3">
+              <input id="dailyGoalInput" type="number" min="1" max="200" class="w-full rounded-xl border-slate-300 focus:border-emerald-600 focus:ring-emerald-600" />
+              <button id="saveGoalBtn" class="bg-primary text-white px-4 rounded-xl font-semibold">Save</button>
+            </div>
+            <p class="text-xs text-slate-500 mt-2">Used for the progress ring and streak logic.</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold mb-2">Data controls</label>
+            <div class="flex flex-wrap gap-3">
+              <button id="clearAllDataBtn" class="bg-red-600 text-white px-4 py-2.5 rounded-xl font-semibold">Clear All Data</button>
+              <button id="seedDemoBtn" class="bg-slate-900 text-white px-4 py-2.5 rounded-xl font-semibold">Load Demo Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="md:hidden fixed bottom-0 inset-x-0 px-3 pb-4 pt-3 bg-white/90 backdrop-blur-2xl rounded-t-[2rem] border-t border-slate-200 z-40">
+    <div class="grid grid-cols-4 gap-2">
+      <button data-tab-btn="dashboard" class="mobile-tab bg-emerald-100 text-emerald-900 rounded-2xl py-2.5 flex flex-col items-center">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="text-[11px] font-semibold">Dashboard</span>
+      </button>
+      <button data-tab-btn="history" class="mobile-tab text-emerald-800/70 rounded-2xl py-2.5 flex flex-col items-center">
+        <span class="material-symbols-outlined">history</span>
+        <span class="text-[11px] font-semibold">History</span>
+      </button>
+      <button data-tab-btn="tips" class="mobile-tab text-emerald-800/70 rounded-2xl py-2.5 flex flex-col items-center">
+        <span class="material-symbols-outlined">lightbulb</span>
+        <span class="text-[11px] font-semibold">Tips</span>
+      </button>
+      <button data-tab-btn="settings" class="mobile-tab text-emerald-800/70 rounded-2xl py-2.5 flex flex-col items-center">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="text-[11px] font-semibold">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <button id="fabAdd" class="fixed bottom-24 right-5 md:bottom-8 md:right-8 bg-tertiaryContainer hover:brightness-95 text-slate-900 p-4 rounded-3xl shadow-xl z-30 transition active:scale-95">
+    <span class="material-symbols-outlined text-3xl block">add</span>
+  </button>
+
+  <!-- modal -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm p-4">
+    <div class="max-w-md mx-auto mt-16 bg-white rounded-[2rem] p-6 shadow-2xl fade-in">
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <div>
+          <h3 class="font-headline text-2xl font-extrabold">Log Custom Item</h3>
+          <p class="text-sm text-slate-600 mt-1">Add a custom disposable item and quantity.</p>
+        </div>
+        <button id="closeModalBtn" class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold mb-2" for="customName">Item name</label>
+          <input id="customName" type="text" placeholder="e.g. Straw" class="w-full rounded-xl border-slate-300 focus:border-emerald-600 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-2" for="customQty">Quantity</label>
+          <input id="customQty" type="number" min="1" value="1" class="w-full rounded-xl border-slate-300 focus:border-emerald-600 focus:ring-emerald-600" />
+        </div>
+        <button id="saveCustomBtn" class="w-full bg-primary text-white py-3 rounded-xl font-semibold">Add to Log</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "organic-curator-data-v1";
+
+    const quickItems = [
+      { name: "Bottle", icon: "water_bottle" },
+      { name: "Bag", icon: "shopping_bag" },
+      { name: "Cutlery", icon: "restaurant" },
+      { name: "Cup", icon: "local_cafe" },
+      { name: "Wrapper", icon: "fastfood" },
+      { name: "Box", icon: "deployed_code" }
+    ];
+
+    const tips = [
+      {
+        title: "Switch to a reusable bottle",
+        text: "A steel bottle can eliminate hundreds of single-use bottles each year.",
+        cta: "Bottle users often see the fastest drop in daily waste.",
+        tag: "Hydration"
+      },
+      {
+        title: "Keep a foldable shopping bag",
+        text: "Store one in your backpack or bike basket so you never need a new plastic bag.",
+        cta: "Best for grocery bag reduction.",
+        tag: "Shopping"
+      },
+      {
+        title: "Carry compact cutlery",
+        text: "A small spoon-fork set prevents disposable spoons, forks, and knives from piling up.",
+        cta: "Great for lunch breaks and takeaways.",
+        tag: "Meals"
+      },
+      {
+        title: "Avoid extra takeaway packaging",
+        text: "Ask vendors to skip straws, lids, and extra spoons when not needed.",
+        cta: "Small requests create daily savings.",
+        tag: "Takeout"
+      },
+      {
+        title: "Buy in refill packs",
+        text: "Refill stations reduce packaging waste while keeping routine products accessible.",
+        cta: "Useful for cleaners, grains, and toiletries.",
+        tag: "Refill"
+      },
+      {
+        title: "Track patterns, not perfection",
+        text: "Your weekly trend matters more than one bad day. Use the history view to improve gradually.",
+        cta: "Consistency builds habits.",
+        tag: "Mindset"
+      }
+    ];
+
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+
+    const defaultData = () => ({
+      settings: {
+        dailyGoal: 20,
+        darkMode: false
+      },
+      days: {}
+    });
+
+    function loadData() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return parsed && typeof parsed === "object" ? { ...defaultData(), ...parsed, settings: { ...defaultData().settings, ...(parsed.settings || {}) }, days: parsed.days || {} } : defaultData();
+      } catch {
+        return defaultData();
+      }
+    }
+
+    let data = loadData();
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getTodayState() {
+      const key = todayKey();
+      if (!data.days[key]) data.days[key] = { entries: [] };
+      return data.days[key];
+    }
+
+    function normalizeName(name) {
+      return name.trim().replace(/\s+/g, " ");
+    }
+
+    function addEntry(name, quantity = 1) {
+      name = normalizeName(name);
+      if (!name || quantity < 1) return;
+      const today = getTodayState();
+      for (let i = 0; i < quantity; i++) {
+        today.entries.unshift({
+          name,
+          createdAt: new Date().toISOString()
+        });
+      }
+      saveData();
+      renderAll();
+    }
+
+    function removeEntry(index) {
+      const today = getTodayState();
+      today.entries.splice(index, 1);
+      saveData();
+      renderAll();
+    }
+
+    function resetToday() {
+      data.days[todayKey()] = { entries: [] };
+      saveData();
+      renderAll();
+    }
+
+    function clearAllData() {
+      data = defaultData();
+      saveData();
+      applyTheme();
+      renderAll();
+    }
+
+    function getCounts(entries) {
+      return entries.reduce((acc, item) => {
+        const key = item.name.toLowerCase();
+        acc.total++;
+        acc.byName[key] = (acc.byName[key] || 0) + 1;
+        return acc;
+      }, { total: 0, byName: {} });
+    }
+
+    function formatTime(iso) {
+      return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function lastSevenDays() {
+      const arr = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        arr.push(d.toISOString().slice(0, 10));
+      }
+      return arr;
+    }
+
+    function computeStreak() {
+      const goal = data.settings.dailyGoal;
+      let streak = 0;
+      for (const day of lastSevenDays()) {
+        const total = (data.days[day]?.entries || []).length;
+        if (total > 0 && total <= goal) streak++;
+        else break;
+      }
+      return streak;
+    }
+
+    function renderQuickItems() {
+      const grid = document.getElementById("quickItemsGrid");
+      grid.innerHTML = quickItems.map(item => `
+        <button class="quick-log-btn bg-slate-50 hover:bg-white transition-all cursor-pointer p-6 rounded-[2rem] flex flex-col items-center gap-3 group active:scale-95 border border-slate-100 shadow-sm" data-name="${item.name}">
+          <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-primary group-hover:scale-110 transition-transform shadow-sm">
+            <span class="material-symbols-outlined text-3xl">${item.icon}</span>
+          </div>
+          <span class="text-sm font-bold text-slate-800">${item.name}</span>
+        </button>
+      `).join("");
+      grid.querySelectorAll(".quick-log-btn").forEach(btn => {
+        btn.addEventListener("click", () => addEntry(btn.dataset.name, 1));
+      });
+    }
+
+    function renderTodayMetrics() {
+      const entries = getTodayState().entries;
+      const counts = getCounts(entries);
+      const goal = data.settings.dailyGoal;
+      const total = counts.total;
+
+      document.getElementById("itemsTodayValue").textContent = total;
+      document.getElementById("bottleCount").textContent = counts.byName["bottle"] || 0;
+      document.getElementById("bagCount").textContent = counts.byName["bag"] || 0;
+      document.getElementById("logBadge").textContent = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+
+      const ratio = Math.min(total / goal, 1);
+      const circumference = 540.35;
+      document.getElementById("progressRing").style.strokeDashoffset = String(circumference - ratio * circumference);
+
+      const summary = total === 0
+        ? "Start logging items to see your daily plastic footprint."
+        : total <= goal
+          ? `You're below your daily goal of ${goal} items. Nice progress.`
+          : `You crossed your daily goal of ${goal} items by ${total - goal}. Tomorrow is a good reset point.`;
+      document.getElementById("summaryText").textContent = summary;
+
+      const weekKeys = lastSevenDays();
+      const weeklyTotal = weekKeys.reduce((sum, key) => sum + (data.days[key]?.entries || []).length, 0);
+      const streak = computeStreak();
+      const tracked = Object.keys(data.days).filter(k => (data.days[k]?.entries || []).length > 0).length;
+
+      document.getElementById("weeklyTotal").textContent = weeklyTotal;
+      document.getElementById("streakValue").textContent = streak;
+      document.getElementById("daysTracked").textContent = tracked || 1;
+
+      const impactHeadline = document.getElementById("impactHeadline");
+      const impactSubtext = document.getElementById("impactSubtext");
+      if (streak >= 7) {
+        impactHeadline.textContent = "Amazing — you've built a 7-day low-plastic streak.";
+        impactSubtext.textContent = "That consistency matters more than perfection. Keep repeating the habit.";
+      } else if (weeklyTotal === 0) {
+        impactHeadline.textContent = "Log 7 low-plastic days to unlock your eco streak.";
+        impactSubtext.textContent = "Each day below your limit helps reduce waste and build consistent habits.";
+      } else {
+        impactHeadline.textContent = `You're ${Math.max(7 - streak, 0)} good day${7 - streak === 1 ? "" : "s"} away from a 7-day streak.`;
+        impactSubtext.textContent = `This week you've logged ${weeklyTotal} item${weeklyTotal === 1 ? "" : "s"}. Keep nudging the number down.`;
+      }
+    }
+
+    function renderTodayLog() {
+      const list = document.getElementById("todayLogList");
+      const empty = document.getElementById("emptyState");
+      const entries = getTodayState().entries;
+
+      list.innerHTML = "";
+      if (!entries.length) {
+        list.appendChild(empty);
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      entries.forEach((entry, index) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-4 bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 fade-in";
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-semibold text-slate-800 capitalize">${entry.name}</div>
+            <div class="text-xs text-slate-500">Logged at ${formatTime(entry.createdAt)}</div>
+          </div>
+          <button class="remove-entry-btn shrink-0 bg-white hover:bg-red-50 text-red-700 border border-red-100 rounded-xl px-3 py-2 text-sm font-semibold" data-index="${index}">
+            Remove
+          </button>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll(".remove-entry-btn").forEach(btn => {
+        btn.addEventListener("click", () => removeEntry(Number(btn.dataset.index)));
+      });
+    }
+
+    function renderTips() {
+      const counts = getCounts(getTodayState().entries);
+      let preferred = tips.slice();
+
+      if ((counts.byName["bottle"] || 0) >= 2) {
+        preferred = [tips[0], ...tips.filter(t => t !== tips[0])];
+      } else if ((counts.byName["bag"] || 0) >= 1) {
+        preferred = [tips[1], ...tips.filter(t => t !== tips[1])];
+      }
+
+      const compactList = document.getElementById("tipsList");
+      compactList.innerHTML = preferred.slice(0, 3).map(t => `
+        <div class="rounded-[1.5rem] border border-slate-100 bg-slate-50 p-4">
+          <div class="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">${t.tag}</div>
+          <h4 class="font-headline font-bold text-lg mt-2">${t.title}</h4>
+          <p class="text-sm text-slate-600 mt-2">${t.text}</p>
+          <p class="text-sm text-primary font-semibold mt-3">${t.cta}</p>
+        </div>
+      `).join("");
+
+      const cards = document.getElementById("tipsCards");
+      cards.innerHTML = tips.map(t => `
+        <article class="bg-card border border-borderc/60 rounded-[2rem] p-6 shadow-sm">
+          <div class="inline-flex px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold uppercase tracking-[0.16em]">${t.tag}</div>
+          <h3 class="font-headline text-2xl font-bold mt-4">${t.title}</h3>
+          <p class="text-slate-600 mt-3">${t.text}</p>
+          <p class="text-primary font-semibold mt-4">${t.cta}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      const keys = lastSevenDays();
+      list.innerHTML = keys.map(key => {
+        const total = (data.days[key]?.entries || []).length;
+        const date = new Date(key + "T00:00:00");
+        const label = date.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+        const pct = Math.min(total / data.settings.dailyGoal, 1) * 100;
+        return `
+          <div class="rounded-2xl border border-slate-100 p-4 bg-slate-50">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <div class="font-semibold">${label}</div>
+                <div class="text-sm text-slate-500">${total} item${total === 1 ? "" : "s"}</div>
+              </div>
+              <div class="w-40 max-w-[45%]">
+                <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-700 rounded-full" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSettings() {
+      document.getElementById("dailyGoalInput").value = data.settings.dailyGoal;
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      const btn = document.querySelector("#themeToggle .material-symbols-outlined");
+      if (data.settings.darkMode) {
+        root.classList.add("dark");
+        document.body.classList.remove("bg-surface", "text-slate-800");
+        document.body.classList.add("bg-slate-950", "text-slate-100");
+        btn.textContent = "light_mode";
+      } else {
+        root.classList.remove("dark");
+        document.body.classList.add("bg-surface", "text-slate-800");
+        document.body.classList.remove("bg-slate-950", "text-slate-100");
+        btn.textContent = "dark_mode";
+      }
+    }
+
+    function setActiveTab(tab) {
+      document.querySelectorAll(".tab-section").forEach(section => {
+        section.classList.toggle("hidden", section.dataset.tab !== tab);
+      });
+
+      document.querySelectorAll("[data-tab-btn]").forEach(btn => {
+        const active = btn.dataset.tabBtn === tab;
+        btn.classList.toggle("bg-emerald-100", active);
+        btn.classList.toggle("text-emerald-900", active);
+        btn.classList.toggle("font-semibold", active);
+      });
+    }
+
+    function openModal() {
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+      setTimeout(() => document.getElementById("customName").focus(), 10);
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+      document.getElementById("customName").value = "";
+      document.getElementById("customQty").value = 1;
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "organic-curator-data.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function seedDemoData() {
+      const today = new Date();
+      const makeKey = offset => {
+        const d = new Date(today);
+        d.setDate(d.getDate() - offset);
+        return d.toISOString().slice(0, 10);
+      };
+
+      data.days = {
+        [makeKey(0)]: { entries: [{ name: "Bottle", createdAt: new Date().toISOString() }, { name: "Bag", createdAt: new Date().toISOString() }] },
+        [makeKey(1)]: { entries: [{ name: "Bottle", createdAt: new Date().toISOString() }] },
+        [makeKey(2)]: { entries: [{ name: "Cup", createdAt: new Date().toISOString() }, { name: "Wrapper", createdAt: new Date().toISOString() }, { name: "Bottle", createdAt: new Date().toISOString() }] },
+        [makeKey(3)]: { entries: [{ name: "Cutlery", createdAt: new Date().toISOString() }] }
+      };
+      saveData();
+      renderAll();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-tab-btn]").forEach(btn => {
+        btn.addEventListener("click", () => setActiveTab(btn.dataset.tabBtn));
+      });
+
+      document.getElementById("customItemBtn").addEventListener("click", openModal);
+      document.getElementById("fabAdd").addEventListener("click", openModal);
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modalBackdrop") closeModal();
+      });
+
+      document.getElementById("saveCustomBtn").addEventListener("click", () => {
+        const name = document.getElementById("customName").value;
+        const qty = Number(document.getElementById("customQty").value || 1);
+        if (!normalizeName(name)) {
+          alert("Please enter an item name.");
+          return;
+        }
+        addEntry(name, qty);
+        closeModal();
+      });
+
+      document.getElementById("resetTodayBtn").addEventListener("click", () => {
+        if (confirm("Reset today's log?")) resetToday();
+      });
+
+      document.getElementById("clearAllDataBtn").addEventListener("click", () => {
+        if (confirm("Clear all saved data from this browser?")) clearAllData();
+      });
+
+      document.getElementById("seedDemoBtn").addEventListener("click", seedDemoData);
+
+      document.getElementById("saveGoalBtn").addEventListener("click", () => {
+        const goal = Number(document.getElementById("dailyGoalInput").value);
+        if (!goal || goal < 1) {
+          alert("Enter a valid goal.");
+          return;
+        }
+        data.settings.dailyGoal = goal;
+        saveData();
+        renderAll();
+      });
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        data.settings.darkMode = !data.settings.darkMode;
+        saveData();
+        applyTheme();
+      });
+
+      document.getElementById("exportBtn").addEventListener("click", exportData);
+    }
+
+    function renderAll() {
+      renderQuickItems();
+      renderTodayMetrics();
+      renderTodayLog();
+      renderTips();
+      renderHistory();
+      renderSettings();
+    }
+
+    applyTheme();
+    bindEvents();
+    renderAll();
+    setActiveTab("dashboard");
+  </script>
+</body>
+</html>
